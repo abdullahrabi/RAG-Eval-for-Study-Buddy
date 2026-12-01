@@ -5,6 +5,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 
 
@@ -15,17 +16,27 @@ dashboard_process = None
 evaluation_process = None
 
 
+def _on_main_thread() -> bool:
+    return threading.current_thread() is threading.main_thread()
+
+
+def _running_under_streamlit() -> bool:
+    """True when this script is being executed by Streamlit's ScriptRunner."""
+    try:
+        from streamlit.runtime import exists
+        return exists()
+    except Exception:
+        return False
+
+
 def wait_for_port(host, port, timeout=60):
     print(f"⏳ Waiting for dashboard on {host}:{port}...")
 
     start_time = time.time()
 
     while time.time() - start_time < timeout:
-
-        # Check whether dashboard process has already died.
         if dashboard_process is not None:
             return_code = dashboard_process.poll()
-
             if return_code is not None:
                 print(
                     f"❌ Dashboard process stopped "
@@ -34,16 +45,9 @@ def wait_for_port(host, port, timeout=60):
                 return False
 
         try:
-            with socket.create_connection(
-                (host, port),
-                timeout=1
-            ):
-                print(
-                    f"✅ Dashboard is ready on "
-                    f"http://localhost:{port}"
-                )
+            with socket.create_connection((host, port), timeout=1):
+                print(f"✅ Dashboard is ready on http://localhost:{port}")
                 return True
-
         except (ConnectionRefusedError, TimeoutError, OSError):
             time.sleep(1)
 
@@ -67,74 +71,59 @@ def shutdown(signum=None, frame=None):
     sys.exit(0)
 
 
-signal.signal(signal.SIGINT, shutdown)
+def _register_signal_handlers():
+    # Python only allows signal handlers to be installed from the main thread
+    # of the main interpreter. Streamlit executes scripts in a worker thread,
+    # so calling signal.signal() there raises:
+    #     ValueError: signal only works in main thread of the main interpreter
+    if not _on_main_thread():
+        return
 
-if hasattr(signal, "SIGTERM"):
-    signal.signal(signal.SIGTERM, shutdown)
+    signal.signal(signal.SIGINT, shutdown)
+
+    if hasattr(signal, "SIGTERM"):
+        signal.signal(signal.SIGTERM, shutdown)
 
 
-if __name__ == "__main__":
+_register_signal_handlers()
 
+
+def main():
     print("=" * 60)
     print("🚀 RAG Evaluation System")
     print("=" * 60)
 
-    # =========================================================
-    # 1. START DASHBOARD FIRST
-    # =========================================================
-
+    # 1. Start dashboard first
     print("\n📊 Starting TruLens Dashboard...")
+    global dashboard_process, evaluation_process
+    dashboard_process = subprocess.Popen([sys.executable, "Dashboard.py"])
 
-    dashboard_process = subprocess.Popen(
-        [sys.executable, "Dashboard.py"]
-    ) 
-
-    # =========================================================
-    # 2. WAIT FOR DASHBOARD
-    # =========================================================
-
-    dashboard_ready = wait_for_port(
-        HOST,
-        PORT,
-        timeout=60
-    )
-
-    if not dashboard_ready:
+    # 2. Wait for dashboard
+    if not wait_for_port(HOST, PORT, timeout=60):
         print("❌ Dashboard did not start.")
         shutdown()
 
-    # =========================================================
-    # 3. START RAG EVALUATION
-    # =========================================================
-
+    # 3. Start RAG evaluation
     print("\n🧪 Starting RAG evaluation...")
-
-    evaluation_process = subprocess.Popen(
-        [sys.executable, "RAG_Eval.py"]
-    )
-
-    # Wait until evaluation finishes.
+    evaluation_process = subprocess.Popen([sys.executable, "RAG_Eval.py"])
     evaluation_return_code = evaluation_process.wait()
-
     print(
         "\n🧪 RAG evaluation finished "
         f"with exit code {evaluation_return_code}"
     )
 
-    # =========================================================
-    # 4. KEEP DASHBOARD RUNNING
-    # =========================================================
-
+    # 4. Keep dashboard running
     print("\n" + "=" * 60)
     print("✅ Evaluation finished.")
     print("📊 TruLens Dashboard is still running.")
-    print(
-        f"🌐 Dashboard: http://localhost:{PORT}"
-    )
+    print(f"🌐 Dashboard: http://localhost:{PORT}")
     print("=" * 60)
 
     try:
         dashboard_process.wait()
-
     except KeyboardInterrupt:
         shutdown()
+
+
+if __name__ == "__main__" and not _running_under_streamlit():
+    main()
