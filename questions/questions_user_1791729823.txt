@@ -1,0 +1,25 @@
+1. What concrete practice is described as “one‑to‑one correspondence” and how did it contribute to the development of numbers?
+2. How did the “comparison to a standard” method aid early measurements, and can you give the example provided in the text?
+3. Explain how the 3‑4‑5 right triangle device ensured a right angle, including the role of the rope and its knots.
+4. According to the passage, which human language is an exception to the claim that all languages have words for the numerals “one” and “two,” and what significance does this have for the study of numbers?
+5. What mathematical operations are mentioned as having emerged from advances in numeral systems and notation?
+6. Identify the algorithm cited in the content that demonstrates early formalization of mathematical operations.
+7. During which historical period did the positional Hindu‑Arabic numeral system reach Europe, and what computational advantage did it provide?
+8. Name two mathematical functions that could be tabulated on paper during the High Middle Ages, as mentioned in the text.
+9. Which two 20th‑century scientists are highlighted for their reliance on paper calculations, and what specific contexts are given for each?
+10. What limitation of the HP‑25 calculator did Richard Feynman encounter, and how did he overcome it?
+11. Describe the earliest known tool for computation, including its approximate date, origin, and original method of use.
+12. What is the south‑pointing chariot, when was it invented, and why is it significant in the history of geared mechanisms?
+13. How did the Chinese abacus differ in sophistication from earlier counting devices, and around what century did it appear?
+14. In what way did Archimedes use the mechanical principle of balance to address a mathematical problem, and what type of notation did this require?
+15. Summarize the primary purpose of the Antikythera mechanism and its estimated date of creation.
+16. Which Muslim mathematician is credited with advances in cryptography, and what specific techniques did he develop?
+17. What programmable machine did the Banū Mūsā brothers create, and why is it noteworthy in the context of early computing?
+18. How did Al‑Khwārizmī’s work contribute to modern computing terminology, and what Latinized term originates from his name?
+19. Outline Ramon Llull’s approach to logical machines, including their intended function and a major limitation noted in the text.
+20. How did Gottfried Leibniz build upon Llull’s ideas, according to the passage?
+21. What are the two major mechanical computing devices designed by Charles Babbage, and what key feature distinguishes the Analytical Engine from the Difference Engine?
+22. In what year and by whom was Babbage’s Difference Engine successfully reconstructed, and what constraint was placed on the materials used?
+23. According to the content, what modern computer component is analogous to the “internal ‘scratch memory’” of Babbage’s Analytical Engine?
+24. List at least three forms of output that Babbage’s Analytical Engine was designed to produce.
+25. What fundamental design advancement did Babbage’s machines possess that set them apart from earlier computing devices, as described in the final paragraph?
