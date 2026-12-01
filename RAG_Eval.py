@@ -208,6 +208,27 @@ logging.getLogger("LiteLLM").setLevel(logging.CRITICAL)
 
 
 # ============================================================
+# OTEL FLUSH HELPER
+# ============================================================
+
+def _flush_otel():
+    """
+    Flush any buffered OTEL spans before the process exits.
+
+    With TRULENS_OTEL_TRACING=1, records are batched by the OTEL SDK
+    and asynchronously exported. Calling force_flush() on the OTEL
+    TracerProvider guarantees that all pending spans — including the
+    final question of the run — are written to the TruLens SQLite DB
+    before we return.
+    """
+    try:
+        from opentelemetry import trace
+        trace.get_tracer_provider().force_flush(timeout_millis=30_000)
+    except Exception as exc:
+        print(f"⚠️ OTEL flush failed: {exc}")
+
+
+# ============================================================
 # TOP_K AUTO-SCALING
 # ============================================================
 
@@ -1035,7 +1056,7 @@ def create_metrics():
                 "source": Selector.select_context(collect_list=True),
                 "text": Selector.select_record_output(),
             },
-        ), 
+        ),
     ]
 
 
@@ -1177,10 +1198,7 @@ def evaluate_user(
 
         print("-" * 70)
 
-    try:
-        session.force_flush()
-    except Exception:
-        pass
+    _flush_otel()
 
     print()
     print(f"✅ Completed {completed}/{len(questions)} questions for {email}")
@@ -1250,10 +1268,7 @@ def main():
         )
         total_completed += completed
 
-    try:
-        session.force_flush()
-    except Exception:
-        pass
+    _flush_otel()
 
     print()
     print("=" * 70)
